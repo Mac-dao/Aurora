@@ -68,6 +68,12 @@ Aurora 是一个用 Apple ID 给 iPhone / iPad 签名并安装 `.ipa` 的 macOS 
 
 Aurora 是免费开源项目。如果它帮到了你，可以在 [爱发电](https://ifdian.net/a/macdao/plan) 支持后续开发。
 
+也可以直接扫码赞赏：
+
+<p align="center">
+  <img src="https://github.com/Mac-dao/Aurora/raw/main/docs/sponsor-qr.jpg" alt="微信赞赏码" width="220">
+</p>
+
 ## 开源许可与致谢
 
 Aurora 基于 [nab138/isideload](https://github.com/nab138/isideload)，使用 MIT License，保留原有的版权声明。修改记录见 [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS.md) 和 [CHANGELOG.md](https://github.com/Mac-dao/Aurora/blob/main/CHANGELOG.md)。

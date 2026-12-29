@@ -68,6 +68,12 @@ Use the numbered menu to sign in, sign and install, or install only. Full steps,
 
 Aurora is free and open source. If it helps you, you can support its development on [爱发电](https://ifdian.net/a/macdao/plan).
 
+Or scan the WeChat reward code below:
+
+<p align="center">
+  <img src="https://github.com/Mac-dao/Aurora/raw/main/docs/sponsor-qr.jpg" alt="WeChat reward code" width="220">
+</p>
+
 ## License and credits
 
 Aurora is based on [nab138/isideload](https://github.com/nab138/isideload), licensed under the MIT License. The original copyright notices are kept in this repository. See [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS.md) and [CHANGELOG.md](https://github.com/Mac-dao/Aurora/blob/main/CHANGELOG.md) for changes.
