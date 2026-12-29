@@ -15,7 +15,7 @@
 
   <p>
     <a href="https://github.com/Mac-dao/Aurora/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" /></a>
-    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.2-blue?style=flat-square" alt="latest release" /></a>
+    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.3-blue?style=flat-square" alt="latest release" /></a>
     <a href="https://github.com/Mac-dao/Aurora/releases"><img src="https://img.shields.io/badge/download-DMG-black?style=flat-square" alt="downloads" /></a>
   </p>
 </div>
@@ -44,7 +44,7 @@ Aurora 是一个用 Apple ID 给 iPhone / iPad 签名并安装 `.ipa` 的 macOS 
 
 ## 下载和使用
 
-从 [Releases](https://github.com/Mac-dao/Aurora/releases/latest) 下载 `Aurora-1.0.2.dmg`。**先打开下载好的 DMG**，把窗口里的 `Aurora.app` 拖进「应用程序」——不要把 `.dmg` 文件本身拖进去。
+从 [Releases](https://github.com/Mac-dao/Aurora/releases/latest) 下载 `Aurora-1.0.3.dmg`。**先打开下载好的 DMG**，把窗口里的 `Aurora.app` 拖进「应用程序」——不要把 `.dmg` 文件本身拖进去。
 
 当前版本是 **Ad Hoc 签名、未经 Apple 公证**。首次启动如果被 macOS 拦截：在「应用程序」里右键 Aurora →「打开」，或到「系统设置 → 隐私与安全性」里允许打开。
 

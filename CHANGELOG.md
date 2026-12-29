@@ -2,6 +2,13 @@
 
 > **中文版在下方 ↓**
 
+## 1.0.3 — 2026-12-29
+
+### GUI
+
+- Added a full-window progress overlay while an in-app update is downloading and installing, with a linear progress bar and percentage. The downloader now reports real download progress; the overlay disappears if the update fails.
+- Completed translations for the new update progress text and several previously untranslated log strings in all supported languages, including Traditional Chinese and Hong Kong Chinese.
+
 ## 1.0.2 — 2026-12-29
 
 ### GUI
@@ -84,6 +91,13 @@
 ---
 
 # 更新日志（中文）
+
+## 1.0.3 — 2026-12-29
+
+### GUI
+
+- 应用内更新下载和安装期间新增全屏进度遮罩，显示进度条和百分比；下载器会回报真实下载进度，更新失败时遮罩消失。
+- 补全新增的更新进度文案和几处原先未翻译日志的全部支持语言翻译（含繁体中文和香港中文）。
 
 ## 1.0.2 — 2026-12-29
 

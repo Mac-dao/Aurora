@@ -17,7 +17,7 @@
 
   <p>
     <a href="https://github.com/Mac-dao/Aurora/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" /></a>
-    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.2-blue?style=flat-square" alt="latest release" /></a>
+    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.3-blue?style=flat-square" alt="latest release" /></a>
     <a href="https://github.com/Mac-dao/Aurora/releases"><img src="https://img.shields.io/badge/download-DMG-black?style=flat-square" alt="downloads" /></a>
   </p>
 </div>
@@ -52,7 +52,7 @@ See [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS
 
 ### Download and install
 
-1. Go to the GitHub **Releases** page and download `Aurora-1.0.2.dmg`.
+1. Go to the GitHub **Releases** page and download `Aurora-1.0.3.dmg`.
 2. Open the DMG (do not drag the `.dmg` file itself into Applications), then drag **Aurora.app** from the window into **Applications**.
 3. If macOS blocks the first launch: right-click Aurora in Applications → **Open**, or allow it in **System Settings → Privacy & Security**.
 
@@ -348,7 +348,7 @@ cargo build --release
 
 A release has three kinds of assets:
 
-- **`Aurora-1.0.2.dmg`** — manual download for installing by dragging Aurora into Applications
+- **`Aurora-1.0.3.dmg`** — manual download for installing by dragging Aurora into Applications
 - **`Aurora.zip` + `Aurora.zip.sig`** — used by the in-app Update button (optional on the first release, required from the next version onward)
 - **`Aurora-CLI-1.0.0-macos-arm64.tar.gz`** — standalone CLI for Apple Silicon Macs
 
@@ -356,7 +356,7 @@ The GUI’s **Check for updates** (检查更新) button asks GitHub for the late
 
 - `https://api.github.com/repos/Mac-dao/Aurora/releases/latest`
 
-It compares the release’s `tag_name` (for example `v1.0.2`) with the app’s
+It compares the release’s `tag_name` (for example `v1.0.3`) with the app’s
 `CFBundleShortVersionString`.
 
 The GUI also checks once on every launch. If a newer release exists, it shows a dialog with
@@ -371,7 +371,7 @@ Update packages are signed with an **Ed25519** key. The public key lives in
 
 To publish a new version:
 
-1. Bump `CFBundleShortVersionString` in `GUI/Resources/Info.plist` (for example `1.0.1` → `1.0.2`), then assemble the app bundle as described above.
+1. Bump `CFBundleShortVersionString` in `GUI/Resources/Info.plist` (for example `1.0.2` → `1.0.3`), then assemble the app bundle as described above.
 2. Rebuild the app and zip it (`Aurora.app` at the top level).
 3. Sign the zip:
 
@@ -379,7 +379,7 @@ To publish a new version:
    node scripts/sign_update.mjs Aurora.zip /path/to/aurora-ed25519-private.pem > Aurora.zip.sig
    ```
 
-4. Create a **GitHub Release** with a matching tag such as `v1.0.2`; for later releases attach **`Aurora-1.0.2.dmg`, `Aurora.zip`, `Aurora.zip.sig` and `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**, then publish it (not a draft, not a pre-release). For the first release, `Aurora-1.0.dmg` and the CLI archive are enough; the zip/sig pair is optional.
+4. Create a **GitHub Release** with a matching tag such as `v1.0.3`; for later releases attach **`Aurora-1.0.3.dmg`, `Aurora.zip`, `Aurora.zip.sig` and `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**, then publish it (not a draft, not a pre-release). For the first release, `Aurora-1.0.dmg` and the CLI archive are enough; the zip/sig pair is optional.
 5. Users get the update prompt on launch. If the `.sig` is missing or does not match,
    the app refuses to install the update.
 

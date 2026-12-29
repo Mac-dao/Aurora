@@ -565,6 +565,7 @@ final class AuroraLimitedDownloader: NSObject, URLSessionDownloadDelegate {
     typealias Completion = (_ file: URL?, _ statusCode: Int, _ error: Error?) -> Void
     private let maxBytes: Int64
     private let tempPrefix: String
+    private let progress: ((Double) -> Void)?
     private let completion: Completion
     private var session: URLSession?
     private var savedFile: URL?
@@ -572,13 +573,14 @@ final class AuroraLimitedDownloader: NSObject, URLSessionDownloadDelegate {
     private var finished = false
     private var copyError: Error?
 
-    static func start(url: URL, maxBytes: Int64, tempPrefix: String, completion: @escaping Completion) {
-        _ = AuroraLimitedDownloader(url: url, maxBytes: maxBytes, tempPrefix: tempPrefix, completion: completion)
+    static func start(url: URL, maxBytes: Int64, tempPrefix: String, progress: ((Double) -> Void)? = nil, completion: @escaping Completion) {
+        _ = AuroraLimitedDownloader(url: url, maxBytes: maxBytes, tempPrefix: tempPrefix, progress: progress, completion: completion)
     }
 
-    private init(url: URL, maxBytes: Int64, tempPrefix: String, completion: @escaping Completion) {
+    private init(url: URL, maxBytes: Int64, tempPrefix: String, progress: ((Double) -> Void)?, completion: @escaping Completion) {
         self.maxBytes = maxBytes
         self.tempPrefix = tempPrefix
+        self.progress = progress
         self.completion = completion
         super.init()
         let config = URLSessionConfiguration.default
@@ -594,6 +596,10 @@ final class AuroraLimitedDownloader: NSObject, URLSessionDownloadDelegate {
         if totalBytesWritten > maxBytes {
             exceeded = true
             downloadTask.cancel()
+            return
+        }
+        if let progress, totalBytesExpectedToWrite > 0 {
+            progress(min(1, max(0, Double(totalBytesWritten) / Double(totalBytesExpectedToWrite))))
         }
     }
 
@@ -727,7 +733,7 @@ final class AuroraModel: ObservableObject {
         case "en": return en
         case "zh-Hant": return auroraZhHantTranslations[zh] ?? zh.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? zh
         case "zh-HK": return auroraZhHKTranslations[zh] ?? auroraZhHantTranslations[zh] ?? zh.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? zh
-        default: return auroraTranslations[code]?[en] ?? auroraTemplateTranslations[code]?[en] ?? auroraNewTranslations[code]?[en] ?? auroraNewTemplateTranslations[code]?[en] ?? auroraOnboardingTranslations[code]?[en] ?? auroraCopyTranslations[code]?[en] ?? auroraFeatureTranslations[code]?[en] ?? auroraKeychainTranslations[code]?[en] ?? auroraLoginStateTranslations[code]?[en] ?? auroraSignControlTranslations[code]?[en] ?? auroraRetryVerificationTranslations[code]?[en] ?? auroraSimFailureTranslations[code]?[en] ?? auroraSimSignedOutTranslations[code]?[en] ?? auroraOnboardingExtraTranslations[code]?[en] ?? auroraDevExtraTranslations[code]?[en] ?? auroraFollowSystemTranslations[code]?[en] ?? auroraChooserTitleTranslations[code]?[en] ?? auroraMiscTranslations[code]?[en] ?? auroraNewFeatureTranslations[code]?[en] ?? auroraNewFeatureTemplateTranslations[code]?[en] ?? en
+        default: return auroraTranslations[code]?[en] ?? auroraTemplateTranslations[code]?[en] ?? auroraNewTranslations[code]?[en] ?? auroraNewTemplateTranslations[code]?[en] ?? auroraOnboardingTranslations[code]?[en] ?? auroraCopyTranslations[code]?[en] ?? auroraFeatureTranslations[code]?[en] ?? auroraKeychainTranslations[code]?[en] ?? auroraLoginStateTranslations[code]?[en] ?? auroraSignControlTranslations[code]?[en] ?? auroraRetryVerificationTranslations[code]?[en] ?? auroraSimFailureTranslations[code]?[en] ?? auroraSimSignedOutTranslations[code]?[en] ?? auroraOnboardingExtraTranslations[code]?[en] ?? auroraDevExtraTranslations[code]?[en] ?? auroraFollowSystemTranslations[code]?[en] ?? auroraChooserTitleTranslations[code]?[en] ?? auroraMiscTranslations[code]?[en] ?? auroraNewFeatureTranslations[code]?[en] ?? auroraNewFeatureTemplateTranslations[code]?[en] ?? auroraUpdateTranslations[code]?[en] ?? en
         }
     }
     func tf(_ zhTemplate: String, _ enTemplate: String, _ args: String...) -> String {
@@ -1279,7 +1285,7 @@ final class AuroraModel: ObservableObject {
         loginCheckProc?.terminate()
         loginCheckProc = nil
         verificationGeneration = UUID()
-        appendLog(t("\n== 登录 \(trimmedEmail) ==\n", "\n== Signing in \(trimmedEmail) ==\n"))
+        appendLog(tf("\n== 登录 {{0}} ==\n", "\n== Signing in {{0}} ==\n", trimmedEmail))
         let usedPassword = password
         let usedEmail = trimmedEmail
         let p = Process()
@@ -1602,7 +1608,7 @@ final class AuroraModel: ObservableObject {
         clearCancelFile()
         success = false
         signingActive = true
-        appendLog(tf("\n== 仅安装 {{0}} ==\n", "\n== Install only {{0}} ==\n", ipa.lastPathComponent))
+        appendLog("\n" + tf("== 仅安装 {{0}} ==", "== Install only {{0}} ==", ipa.lastPathComponent) + "\n")
         let p = Process()
         p.executableURL = binaryURL
         var argsI = ["install", ipa.path]
@@ -1636,7 +1642,7 @@ final class AuroraModel: ObservableObject {
                     self.success = false
                     done(false)
                 } else {
-                    self.appendLog(self.tf("\n仅安装失败（退出码 {{0}}）。\n", "\nInstall only failed (exit code {{0}}).\n", "\(proc.terminationStatus)"))
+                    self.appendLog("\n" + self.tf("仅安装失败（退出码 {{0}}）。", "Install only failed (exit code {{0}}).", "\(proc.terminationStatus)") + "\n")
                     if notifyOnFinish {
                         AuroraNotificationCenter.shared.notify(
                             title: self.t("安装失败", "Install failed"),
@@ -2295,6 +2301,7 @@ final class AuroraModel: ObservableObject {
     @Published var updateZipURL: URL? = nil
     @Published var updateSigURL: URL? = nil
     @Published var updateDownloading = false
+    @Published var updateProgress: Double = 0
     @Published var updateError = ""
     @Published var showUpdateError = false
     private var didCheckLaunchUpdate = false
@@ -2410,8 +2417,11 @@ final class AuroraModel: ObservableObject {
             return
         }
         updateDownloading = true
+        updateProgress = 0
         let maxZipBytes: Int64 = 512 * 1024 * 1024
-        AuroraLimitedDownloader.start(url: zipURL, maxBytes: maxZipBytes, tempPrefix: "AuroraUpdateZip") { [weak self] zipTmp, status, error in
+        AuroraLimitedDownloader.start(url: zipURL, maxBytes: maxZipBytes, tempPrefix: "AuroraUpdateZip", progress: { [weak self] value in
+            DispatchQueue.main.async { self?.updateProgress = value }
+        }) { [weak self] zipTmp, status, error in
             guard let self = self else {
                 if let zipTmp { try? FileManager.default.removeItem(at: zipTmp) }
                 return
@@ -2440,6 +2450,7 @@ final class AuroraModel: ObservableObject {
                 return
             }
             let cleanupZip = { try? FileManager.default.removeItem(at: zipTmp) }
+            DispatchQueue.main.async { self.updateProgress = 1 }
             AuroraLimitedDownloader.start(url: sigURL, maxBytes: 8 * 1024, tempPrefix: "AuroraUpdateSig") { [weak self] sigTmp, status2, error2 in
                 guard let self = self else {
                     if let sigTmp { try? FileManager.default.removeItem(at: sigTmp) }
@@ -4753,6 +4764,10 @@ let auroraZhHKTranslations: [String: String] = [
     "== 仅安装 {{0}} ==": "== 僅安裝 {{0}} ==",
     "仅安装失败（退出码 {{0}}）。": "僅安裝失敗（退出碼 {{0}}）。",
     "== 批量仅安装：{{0}} 个 IPA ==": "== 批量僅安裝：{{0}} 個 IPA ==",
+    "正在更新 Aurora…": "正在更新 Aurora…",
+    "请稍候，更新完成后会自动重启。": "請稍候，更新完成後會自動重新啟動。",
+    "\n先连接设备。\n": "\n請先連接裝置。\n",
+    "\n== 登录 {{0}} ==\n": "\n== 登入 {{0}} ==\n",
 ]
 
 let auroraZhHantTranslations: [String: String] = [
@@ -4968,6 +4983,10 @@ let auroraZhHantTranslations: [String: String] = [
     "== 批量仅安装：{{0}} 个 IPA ==": "== 批量僅安裝：{{0}} 個 IPA ==",
     "更新中断了怎么办？": "更新中斷了怎麼辦？",
     "更新时如果断电或被强制退出，打开「访达」→「应用程序」。\n\n如果只看到 Aurora.app.old、没有 Aurora.app：右键 Aurora.app.old →「重新命名」，改成 Aurora.app，然后打开即可。\n\n也可以在「终端」运行：\nmv \"/Applications/Aurora.app.old\" \"/Applications/Aurora.app\"\n\n如果 Aurora.app 还在，就直接用它，不用管 .old。": "更新時如果斷電或被強制退出，打開「訪達」→「應用程式」。\n\n如果只看到 Aurora.app.old、沒有 Aurora.app：右鍵 Aurora.app.old →「重新命名」，改成 Aurora.app，然後打開即可。\n\n也可以在「終端機」運行：\nmv \"/Applications/Aurora.app.old\" \"/Applications/Aurora.app\"\n\n如果 Aurora.app 還在，就直接用它，不用管 .old。",
+    "正在更新 Aurora…": "正在更新 Aurora…",
+    "请稍候，更新完成后会自动重启。": "請稍候，更新完成後會自動重新啟動。",
+    "\n先连接设备。\n": "\n請先連接裝置。\n",
+    "\n== 登录 {{0}} ==\n": "\n== 登入 {{0}} ==\n",
 ]
 
 let auroraNewTemplateTranslations: [String: [String: String]] = [
@@ -6182,6 +6201,64 @@ let auroraNewFeatureTemplateTranslations: [String: [String: String]] = [
     ],
 ]
 
+let auroraUpdateTranslations: [String: [String: String]] = [
+    "ja": [
+        "Updating Aurora…": "Auroraを更新中…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "しばらくお待ちください。アップデートの準備ができ次第、Aurora は自動的に再起動します。",
+        "\nConnect a device first.\n": "\n先にデバイスを接続してください。\n",
+    ],
+    "ko": [
+        "Updating Aurora…": "Aurora 업데이트 중…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "잠시만 기다려 주세요. 업데이트가 준비되면 Aurora가 자동으로 다시 시작됩니다.",
+        "\nConnect a device first.\n": "\n먼저 기기를 연결하세요.\n",
+    ],
+    "es": [
+        "Updating Aurora…": "Actualizando Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Espera un momento. Aurora se reiniciará automáticamente cuando la actualización esté lista.",
+        "\nConnect a device first.\n": "\nPrimero conecta un dispositivo.\n",
+    ],
+    "fr": [
+        "Updating Aurora…": "Mise à jour d’Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Veuillez patienter. Aurora redémarrera automatiquement dès que la mise à jour sera prête.",
+        "\nConnect a device first.\n": "\nConnectez d’abord un appareil.\n",
+    ],
+    "de": [
+        "Updating Aurora…": "Aurora wird aktualisiert…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Bitte warten. Aurora startet automatisch neu, sobald das Update bereit ist.",
+        "\nConnect a device first.\n": "\nVerbinde zuerst ein Gerät.\n",
+    ],
+    "ru": [
+        "Updating Aurora…": "Обновление Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Подождите. Aurora автоматически перезапустится, когда обновление будет готово.",
+        "\nConnect a device first.\n": "\nСначала подключите устройство.\n",
+    ],
+    "pt": [
+        "Updating Aurora…": "Atualizando o Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Aguarde. O Aurora será reiniciado automaticamente quando a atualização estiver pronta.",
+        "\nConnect a device first.\n": "\nConecte um dispositivo primeiro.\n",
+    ],
+    "it": [
+        "Updating Aurora…": "Aggiornamento di Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Attendere. Aurora si riavvierà automaticamente quando l’aggiornamento sarà pronto.",
+        "\nConnect a device first.\n": "\nCollega prima un dispositivo.\n",
+    ],
+    "ar": [
+        "Updating Aurora…": "جارٍ تحديث Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "يُرجى الانتظار. ستعيد Aurora التشغيل تلقائيًا بمجرد أن يصبح التحديث جاهزًا.",
+        "\nConnect a device first.\n": "\nاربط جهازًا أولًا.\n",
+    ],
+    "hi": [
+        "Updating Aurora…": "Aurora अपडेट हो रहा है…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "कृपया प्रतीक्षा करें। अपडेट तैयार होने पर Aurora अपने आप फिर से शुरू हो जाएगा।",
+        "\nConnect a device first.\n": "\nपहले एक डिवाइस कनेक्ट करें।\n",
+    ],
+    "id": [
+        "Updating Aurora…": "Memperbarui Aurora…",
+        "Please wait. Aurora will restart automatically when the update is ready.": "Harap tunggu. Aurora akan dimulai ulang secara otomatis setelah pembaruan siap.",
+        "\nConnect a device first.\n": "\nHubungkan perangkat terlebih dahulu.\n",
+    ],
+]
+
 // Edit this list and ship a new app version to update the thank-you list.
 let auroraSupporters: [String] = [
     // "Example supporter",
@@ -6927,6 +7004,11 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.15), value: showLangPicker)
+        .overlay {
+            if model.updateDownloading {
+                UpdateProgressView(model: model)
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AuroraShowOnboarding"))) { _ in
             onboardingDone = false
             showOnboarding = true
@@ -8156,5 +8238,40 @@ struct UpdatePromptView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(colorScheme == .dark ? 0.06 : 0), lineWidth: 1))
             .shadow(color: Color.black.opacity(0.25), radius: 24, y: 8)
         }
+    }
+}
+
+struct UpdateProgressView: View {
+    @ObservedObject var model: AuroraModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var clampedProgress: Double {
+        min(1, max(0, model.updateProgress))
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.30).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text(model.t("正在更新 Aurora…", "Updating Aurora…"))
+                    .font(.system(size: 18, weight: .semibold))
+                ProgressView(value: clampedProgress, total: 1)
+                    .progressViewStyle(.linear)
+                    .frame(width: 260)
+                Text("\(Int((clampedProgress * 100).rounded()))%")
+                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Text(model.t("请稍候，更新完成后会自动重启。", "Please wait. Aurora will restart automatically when the update is ready."))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+            .frame(width: 320)
+            .background(RoundedRectangle(cornerRadius: 14).fill(auroraPanel(colorScheme)))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(colorScheme == .dark ? 0.06 : 0), lineWidth: 1))
+            .shadow(color: Color.black.opacity(0.25), radius: 24, y: 8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

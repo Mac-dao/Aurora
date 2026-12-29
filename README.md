@@ -15,7 +15,7 @@
 
   <p>
     <a href="https://github.com/Mac-dao/Aurora/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="license" /></a>
-    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.2-blue?style=flat-square" alt="latest release" /></a>
+    <a href="https://github.com/Mac-dao/Aurora/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.3-blue?style=flat-square" alt="latest release" /></a>
     <a href="https://github.com/Mac-dao/Aurora/releases"><img src="https://img.shields.io/badge/download-DMG-black?style=flat-square" alt="downloads" /></a>
   </p>
 </div>
@@ -44,7 +44,7 @@ It is a modified build of [isideload](https://github.com/nab138/isideload) (MIT 
 
 ## Download and use
 
-Download `Aurora-1.0.2.dmg` from [Releases](https://github.com/Mac-dao/Aurora/releases/latest). **Open the downloaded DMG first**, then drag `Aurora.app` from the window into Applications — do not drag the `.dmg` file itself into Applications.
+Download `Aurora-1.0.3.dmg` from [Releases](https://github.com/Mac-dao/Aurora/releases/latest). **Open the downloaded DMG first**, then drag `Aurora.app` from the window into Applications — do not drag the `.dmg` file itself into Applications.
 
 This build is **Ad Hoc signed and not notarized**. If macOS blocks the first launch, right-click Aurora in Applications → **Open**, or allow it in **System Settings → Privacy & Security**.
 
