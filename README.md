@@ -44,7 +44,9 @@ It is a modified build of [isideload](https://github.com/nab138/isideload) (MIT 
 
 ## Download and use
 
-Download `Aurora-1.0.2.dmg` from [Releases](https://github.com/Mac-dao/Aurora/releases/latest), open it, and drag Aurora into Applications.
+Download `Aurora-1.0.2.dmg` from [Releases](https://github.com/Mac-dao/Aurora/releases/latest). **Open the downloaded DMG first**, then drag `Aurora.app` from the window into Applications — do not drag the `.dmg` file itself into Applications.
+
+This build is **Ad Hoc signed and not notarized**. If macOS blocks the first launch, right-click Aurora in Applications → **Open**, or allow it in **System Settings → Privacy & Security**.
 
 1. Connect the iPhone / iPad and tap Trust.
 2. Click **Sign in with Apple ID**.

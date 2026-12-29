@@ -53,7 +53,7 @@ Aurora 是一个给 iPhone / iPad 签名并安装 `.ipa` 的 macOS 应用：用�
 ### 下载和安装
 
 1. 打开 GitHub 的 **Releases** 页面，下载 `Aurora-1.0.2.dmg`。
-2. 打开 DMG，把 Aurora 拖进 **Applications**。
+2. 打开 DMG（不是把 `.dmg` 文件本身拖进去），把窗口里的 **Aurora.app** 拖进 **Applications**。
 3. 第一次打开如果被 macOS 拦截：在「应用程序」里右键 Aurora → **打开**，
    或到 **系统设置 → 隐私与安全性** 里允许打开。
 

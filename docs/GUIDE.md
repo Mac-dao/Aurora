@@ -53,7 +53,7 @@ See [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS
 ### Download and install
 
 1. Go to the GitHub **Releases** page and download `Aurora-1.0.2.dmg`.
-2. Open the DMG and drag Aurora into **Applications**.
+2. Open the DMG (do not drag the `.dmg` file itself into Applications), then drag **Aurora.app** from the window into **Applications**.
 3. If macOS blocks the first launch: right-click Aurora in Applications → **Open**, or allow it in **System Settings → Privacy & Security**.
 
 The GUI includes the signing backend; Rust and Python are not required.

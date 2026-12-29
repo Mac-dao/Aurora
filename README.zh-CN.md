@@ -44,7 +44,9 @@ Aurora 是一个用 Apple ID 给 iPhone / iPad 签名并安装 `.ipa` 的 macOS 
 
 ## 下载和使用
 
-从 [Releases](https://github.com/Mac-dao/Aurora/releases/latest) 下载 `Aurora-1.0.2.dmg`，打开后把 Aurora 拖进「应用程序」。
+从 [Releases](https://github.com/Mac-dao/Aurora/releases/latest) 下载 `Aurora-1.0.2.dmg`。**先打开下载好的 DMG**，把窗口里的 `Aurora.app` 拖进「应用程序」——不要把 `.dmg` 文件本身拖进去。
+
+当前版本是 **Ad Hoc 签名、未经 Apple 公证**。首次启动如果被 macOS 拦截：在「应用程序」里右键 Aurora →「打开」，或到「系统设置 → 隐私与安全性」里允许打开。
 
 1. 连接 iPhone / iPad，点「信任」
 2. 点「登录 Apple ID」
