@@ -2,6 +2,15 @@
 
 > **中文版在下方 ↓**
 
+## 1.0.2 — 2026-12-29
+
+### GUI
+
+- **Settings → Check for updates** now uses the same in-app update flow as the startup check: when a new version is found, Settings closes and the update dialog appears with **Update now / Later / Skip this version**. Choosing **Skip this version** also suppresses it at startup.
+- When you already have the latest version, the status text still appears next to the button without a dialog.
+- Prevented starting two in-app update flows at once: an update in progress now blocks a second update trigger, disables the Settings check button, and blocks main-window interactions until the update finishes or fails.
+- IPA patching now validates the main app's `Info.plist` (presence, size ≤ 4 MiB and readability) before extracting the complete archive.
+
 ## 1.0.1 — 2026-12-29
 
 ### GUI
@@ -75,6 +84,15 @@
 ---
 
 # 更新日志（中文）
+
+## 1.0.2 — 2026-12-29
+
+### GUI
+
+- **设置 → 检查更新** 改为和启动时检查更新同一套应用内更新流程：检测到新版本后会关闭设置窗口，并弹出 **立即更新 / 稍后更新 / 忽略更新**；选择「忽略更新」后，启动时也不再提示该版本。
+- 已是最新版本时仍在按钮旁显示提示文字，不弹窗。
+- 防止同时启动两套应用内更新流程：更新进行中会拦截再次更新、禁用设置里的检查更新按钮，并暂时禁用主窗口交互，直到更新完成或失败。
+- 改包现在会先校验主 App 的 `Info.plist`（存在、≤ 4 MiB 且可读取），通过后再完整解压 IPA。
 
 ## 1.0.1 — 2026-12-29
 

@@ -1902,7 +1902,7 @@ final class AuroraModel: ObservableObject {
             completion(.failure(AuroraPatchError(t("Bundle ID 格式不对（只能字母、数字、点和短横线）。", "Invalid Bundle ID (letters, digits, dots and hyphens only)."))))
             return
         }
-        guard auroraIPAEntries(src) != nil else {
+        guard let entries = auroraIPAEntries(src) else {
             completion(.failure(AuroraPatchError(self.t("这个文件已损坏，或者不是有效的 IPA 文件。", "This file is damaged or not a valid IPA file."))))
             return
         }
@@ -1910,6 +1910,15 @@ final class AuroraModel: ObservableObject {
         let out = fm.temporaryDirectory.appendingPathComponent("AuroraPatched-\(UUID().uuidString).ipa")
         DispatchQueue.global().async {
             do {
+                guard let infoEntry = entries.first(where: {
+                    $0.hasPrefix("Payload/") && $0.hasSuffix("/Info.plist") && $0.split(separator: "/").count == 3
+                }) else {
+                    throw AuroraPatchError(self.t("IPA 里没有找到 Info.plist，可能不是有效的 App。", "No Info.plist found inside the IPA — it may not be a valid app."))
+                }
+                guard let preflightPlist = auroraRunDataLimited("/usr/bin/unzip", ["-p", src.path, infoEntry], maxBytes: auroraMaxPlistBytes),
+                      let _ = try? PropertyListSerialization.propertyList(from: preflightPlist, options: [], format: nil) as? [String: Any] else {
+                    throw AuroraPatchError(self.t("读取 Info.plist 失败。", "Could not read Info.plist."))
+                }
                 try self.fm.createDirectory(at: work, withIntermediateDirectories: true)
                 guard self.extractIPASafely(src, to: work) else {
                     throw AuroraPatchError(self.t("解压 IPA 失败。", "Could not unzip the IPA."))
@@ -2291,6 +2300,50 @@ final class AuroraModel: ObservableObject {
     private var didCheckLaunchUpdate = false
     @Published var supporters: [String] = auroraSupporters
 
+    struct UpdateInfo {
+        let version: String
+        let zipURL: URL?
+        let sigURL: URL?
+        let releaseURL: URL?
+    }
+
+    static func parseUpdateInfo(_ json: [String: Any]) -> UpdateInfo? {
+        guard let tag = json["tag_name"] as? String else { return nil }
+        let latest = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+        var zip: URL? = nil
+        var zipName = ""
+        var sig: URL? = nil
+        if let assets = json["assets"] as? [[String: Any]] {
+            for a in assets {
+                if let name = a["name"] as? String, name.lowercased().hasSuffix(".zip"),
+                   let us = a["browser_download_url"] as? String, let u = URL(string: us) {
+                    zip = u
+                    zipName = name
+                    break
+                }
+            }
+            let sigs = assets.compactMap { a -> (String, URL)? in
+                guard let name = a["name"] as? String,
+                      name.lowercased().hasSuffix(".sig"),
+                      let us = a["browser_download_url"] as? String,
+                      let u = URL(string: us) else { return nil }
+                return (name, u)
+            }
+            sig = sigs.first(where: { $0.0 == zipName + ".sig" })?.1 ?? sigs.first?.1
+        }
+        let release = (json["html_url"] as? String).flatMap { URL(string: $0) }
+        return UpdateInfo(version: latest, zipURL: zip, sigURL: sig, releaseURL: release)
+    }
+
+    func presentUpdate(_ info: UpdateInfo) {
+        guard !updateDownloading else { return }
+        updateVersion = info.version
+        updateZipURL = info.zipURL
+        updateSigURL = info.sigURL
+        updateReleaseURL = info.releaseURL
+        updateAvailable = true
+    }
+
     func checkUpdateOnLaunch() {
         if didCheckLaunchUpdate { return }
         didCheckLaunchUpdate = true
@@ -2303,39 +2356,12 @@ final class AuroraModel: ObservableObject {
             guard let self = self else { return }
             guard err == nil, let data = data,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let tag = json["tag_name"] as? String else { return }
-            let latest = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+                  let info = Self.parseUpdateInfo(json) else { return }
             let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-            guard Self.isVersion(latest, newerThan: current) else { return }
-            if UserDefaults.standard.string(forKey: "ignoredUpdateVersion") == latest { return }
-            var zip: URL? = nil
-            var zipName = ""
-            var sig: URL? = nil
-            if let assets = json["assets"] as? [[String: Any]] {
-                for a in assets {
-                    if let name = a["name"] as? String, name.lowercased().hasSuffix(".zip"),
-                       let us = a["browser_download_url"] as? String, let u = URL(string: us) {
-                        zip = u
-                        zipName = name
-                        break
-                    }
-                }
-                let sigs = assets.compactMap { a -> (String, URL)? in
-                    guard let name = a["name"] as? String,
-                          name.lowercased().hasSuffix(".sig"),
-                          let us = a["browser_download_url"] as? String,
-                          let u = URL(string: us) else { return nil }
-                    return (name, u)
-                }
-                sig = sigs.first(where: { $0.0 == zipName + ".sig" })?.1 ?? sigs.first?.1
-            }
-            let rel = (json["html_url"] as? String).flatMap { URL(string: $0) }
+            guard Self.isVersion(info.version, newerThan: current) else { return }
+            if UserDefaults.standard.string(forKey: "ignoredUpdateVersion") == info.version { return }
             DispatchQueue.main.async {
-                self.updateVersion = latest
-                self.updateZipURL = zip
-                self.updateSigURL = sig
-                self.updateReleaseURL = rel
-                self.updateAvailable = true
+                self.presentUpdate(info)
             }
         }.resume()
     }
@@ -2372,6 +2398,7 @@ final class AuroraModel: ObservableObject {
     }
 
     func installCurrentUpdate() {
+        guard !updateDownloading else { return }
         updateAvailable = false
         guard let zipURL = updateZipURL else {
             if let rel = updateReleaseURL { NSWorkspace.shared.open(rel) }
@@ -6427,7 +6454,7 @@ struct ContentView: View {
     private var canInstallOnly: Bool { !model.busy && hasIPA && model.deviceUsable }
     private var isIPAEmpty: Bool { model.ipaURL == nil && model.batchURLs.isEmpty }
     private var isMainInteractionBlocked: Bool {
-        showSettings || model.updateAvailable || model.deviceUnsupported
+        showSettings || model.updateAvailable || model.updateDownloading || model.deviceUnsupported
     }
 
     private var headerIcon: NSImage {
@@ -7291,9 +7318,6 @@ struct SettingsView: View {
     @State private var showThanks = false
     @State private var checkingUpdate = false
     @State private var updateStatusText = ""
-    @State private var updateAlert = false
-    @State private var updateMessage = ""
-    @State private var updateURL: URL? = nil
     @AppStorage("devUnlocked") private var devUnlocked = false
 
     private var glassActive: Bool { glassUI && auroraGlassAvailable() }
@@ -7361,9 +7385,8 @@ struct SettingsView: View {
         req.setValue("Aurora-Updater", forHTTPHeaderField: "User-Agent")
         req.timeoutInterval = 15
         URLSession.shared.dataTask(with: req) { data, resp, err in
-            var message = ""
-            var urlToOpen: URL? = nil
             var inlineStatus = ""
+            var newUpdate: AuroraModel.UpdateInfo? = nil
             let cur = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
             if let err = err {
                 inlineStatus = self.friendlyUpdateError(err, response: resp)
@@ -7373,26 +7396,23 @@ struct SettingsView: View {
                 inlineStatus = self.friendlyUpdateError(nil, response: resp)
             } else if let data = data,
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let tag = json["tag_name"] as? String {
-                let latest = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-                let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-                if Self.isVersion(latest, newerThan: current) {
-                    message = self.model.tf("发现新版本 v{{0}}！\n当前版本 v{{1}}", "New version v{{0}} is available!\nYou have v{{1}}.", latest, current)
-                    if let hs = json["html_url"] as? String { urlToOpen = URL(string: hs) }
+                      let info = AuroraModel.parseUpdateInfo(json) {
+                if Self.isVersion(info.version, newerThan: cur) {
+                    newUpdate = info
                 } else {
-                    inlineStatus = self.model.tf("当前已是最新版本（v{{0}}）。", "You already have the latest version (v{{0}}).", current)
+                    inlineStatus = self.model.tf("当前已是最新版本（v{{0}}）。", "You already have the latest version (v{{0}}).", cur)
                 }
             } else {
                 inlineStatus = self.friendlyUpdateError(nil, response: resp)
             }
             DispatchQueue.main.async {
                 self.checkingUpdate = false
-                if !inlineStatus.isEmpty {
-                    self.updateStatusText = inlineStatus
+                if let info = newUpdate {
+                    self.updateStatusText = ""
+                    self.model.presentUpdate(info)
+                    self.onClose()
                 } else {
-                    self.updateMessage = message
-                    self.updateURL = urlToOpen
-                    self.updateAlert = true
+                    self.updateStatusText = inlineStatus
                 }
             }
         }.resume()
@@ -7564,7 +7584,7 @@ struct SettingsView: View {
                         }
                         HStack(spacing: 8) {
                             Button(model.t("检查更新", "Check for updates")) { checkForUpdates() }
-                                .disabled(checkingUpdate)
+                                .disabled(checkingUpdate || model.updateDownloading)
                             if checkingUpdate {
                                 ProgressView().controlSize(.small)
                             } else if !updateStatusText.isEmpty {
@@ -7723,13 +7743,6 @@ struct SettingsView: View {
             }
         }
         .animation(.easeInOut(duration: 0.15), value: showDevPassword)
-        .alert(model.t("检查更新", "Check for updates"), isPresented: $updateAlert) {
-            if let u = updateURL {
-                Button(model.t("前往下载", "Download")) { NSWorkspace.shared.open(u) }
-            }
-        } message: {
-            Text(updateMessage)
-        }
     }
 }
 
