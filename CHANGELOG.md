@@ -13,6 +13,7 @@
 ### Packaging and docs
 
 - Rebuilt `Aurora-1.0.dmg`, `Aurora.zip` and `Aurora.zip.sig` for 1.0.1.
+- Published the Ed25519-signed update package (`Aurora.zip` + `Aurora.zip.sig`); 1.0.0 users can update to 1.0.1 from inside the app.
 - The update ZIP no longer includes AppleDouble metadata, so the extracted app keeps a valid code signature.
 - Updated the README sponsor link and WeChat reward QR code. The CLI archive remains at 1.0.0 because the CLI did not change.
 
@@ -86,6 +87,7 @@
 ### 打包与文档
 
 - 为 1.0.1 重新生成 `Aurora-1.0.dmg`、`Aurora.zip` 和 `Aurora.zip.sig`。
+- 发布 Ed25519 签名的更新包（`Aurora.zip` + `Aurora.zip.sig`）；1.0.0 用户可以在 App 内直接更新到 1.0.1。
 - 更新 ZIP 不再包含 AppleDouble 元数据，解包后的 App 代码签名保持有效。
 - README 加入赞助链接和微信赞赏码。命令行版没有改动，仍为 1.0.0。
 
