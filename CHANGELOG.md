@@ -2,6 +2,20 @@
 
 > **中文版在下方 ↓**
 
+## 1.0.1 — 2026-12-29
+
+### GUI
+
+- The Apple ID status icon now turns gray when signed out or when the sign-in has expired, and returns to accent blue after signing in.
+- Developer page: added a **Simulate signed out** test button next to **Simulate verification failure**. It does not delete the real login token; **Simulate login** or restarting the app restores the session.
+- Added translations for the new developer control in all supported languages.
+
+### Packaging and docs
+
+- Rebuilt `Aurora-1.0.dmg`, `Aurora.zip` and `Aurora.zip.sig` for 1.0.1.
+- The update ZIP no longer includes AppleDouble metadata, so the extracted app keeps a valid code signature.
+- Updated the README sponsor link and WeChat reward QR code. The CLI archive remains at 1.0.0 because the CLI did not change.
+
 ## 1.0 — 2026-12-28
 
 ### CLI
@@ -60,6 +74,20 @@
 ---
 
 # 更新日志（中文）
+
+## 1.0.1 — 2026-12-29
+
+### 图形界面
+
+- 未登录或登录失效时，Apple ID 状态图标现在会变灰；登录后恢复蓝色。
+- 开发页新增「模拟未登录」测试按钮，紧挨「模拟无法验证」。它不会删除真实登录 token；点「模拟登录」或重启 App 即可恢复登录状态。
+- 新增控件的全部支持语言翻译。
+
+### 打包与文档
+
+- 为 1.0.1 重新生成 `Aurora-1.0.dmg`、`Aurora.zip` 和 `Aurora.zip.sig`。
+- 更新 ZIP 不再包含 AppleDouble 元数据，解包后的 App 代码签名保持有效。
+- README 加入赞助链接和微信赞赏码。命令行版没有改动，仍为 1.0.0。
 
 ## 1.0 — 2026-12-28
 

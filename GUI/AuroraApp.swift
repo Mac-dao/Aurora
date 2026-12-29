@@ -727,7 +727,7 @@ final class AuroraModel: ObservableObject {
         case "en": return en
         case "zh-Hant": return auroraZhHantTranslations[zh] ?? zh.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? zh
         case "zh-HK": return auroraZhHKTranslations[zh] ?? auroraZhHantTranslations[zh] ?? zh.applyingTransform(StringTransform("Hans-Hant"), reverse: false) ?? zh
-        default: return auroraTranslations[code]?[en] ?? auroraTemplateTranslations[code]?[en] ?? auroraNewTranslations[code]?[en] ?? auroraNewTemplateTranslations[code]?[en] ?? auroraOnboardingTranslations[code]?[en] ?? auroraCopyTranslations[code]?[en] ?? auroraFeatureTranslations[code]?[en] ?? auroraKeychainTranslations[code]?[en] ?? auroraLoginStateTranslations[code]?[en] ?? auroraSignControlTranslations[code]?[en] ?? auroraRetryVerificationTranslations[code]?[en] ?? auroraSimFailureTranslations[code]?[en] ?? auroraOnboardingExtraTranslations[code]?[en] ?? auroraDevExtraTranslations[code]?[en] ?? auroraFollowSystemTranslations[code]?[en] ?? auroraChooserTitleTranslations[code]?[en] ?? auroraMiscTranslations[code]?[en] ?? auroraNewFeatureTranslations[code]?[en] ?? auroraNewFeatureTemplateTranslations[code]?[en] ?? en
+        default: return auroraTranslations[code]?[en] ?? auroraTemplateTranslations[code]?[en] ?? auroraNewTranslations[code]?[en] ?? auroraNewTemplateTranslations[code]?[en] ?? auroraOnboardingTranslations[code]?[en] ?? auroraCopyTranslations[code]?[en] ?? auroraFeatureTranslations[code]?[en] ?? auroraKeychainTranslations[code]?[en] ?? auroraLoginStateTranslations[code]?[en] ?? auroraSignControlTranslations[code]?[en] ?? auroraRetryVerificationTranslations[code]?[en] ?? auroraSimFailureTranslations[code]?[en] ?? auroraSimSignedOutTranslations[code]?[en] ?? auroraOnboardingExtraTranslations[code]?[en] ?? auroraDevExtraTranslations[code]?[en] ?? auroraFollowSystemTranslations[code]?[en] ?? auroraChooserTitleTranslations[code]?[en] ?? auroraMiscTranslations[code]?[en] ?? auroraNewFeatureTranslations[code]?[en] ?? auroraNewFeatureTemplateTranslations[code]?[en] ?? en
         }
     }
     func tf(_ zhTemplate: String, _ enTemplate: String, _ args: String...) -> String {
@@ -821,6 +821,16 @@ final class AuroraModel: ObservableObject {
     func simulateLoginUnreachable() {
         loggedIn = true
         loginState = .unreachable
+    }
+
+    func simulateSignedOut() {
+        // Developer test: stop any verification that is still in flight, but keep
+        // the real token file untouched so restarting restores the session.
+        loginCheckProc?.terminate()
+        loginCheckProc = nil
+        verificationGeneration = UUID()
+        loggedIn = false
+        loginState = .unknown
     }
 
     func verifyLoginStatus() {
@@ -3793,6 +3803,20 @@ let auroraSimFailureTranslations: [String: [String: String]] = [
     "id": ["Simulate verification failure": "Simulasikan kegagalan verifikasi"],
 ]
 
+let auroraSimSignedOutTranslations: [String: [String: String]] = [
+    "ja": ["Simulate signed out": "サインアウトをシミュレート"],
+    "ko": ["Simulate signed out": "로그아웃 시뮬레이션"],
+    "es": ["Simulate signed out": "Simular cierre de sesión"],
+    "fr": ["Simulate signed out": "Simuler la déconnexion"],
+    "de": ["Simulate signed out": "Abmeldung simulieren"],
+    "ru": ["Simulate signed out": "Имитировать выход из учётной записи"],
+    "pt": ["Simulate signed out": "Simular saída da conta"],
+    "it": ["Simulate signed out": "Simula disconnessione"],
+    "ar": ["Simulate signed out": "محاكاة تسجيل الخروج"],
+    "hi": ["Simulate signed out": "साइन आउट का अनुकरण करें"],
+    "id": ["Simulate signed out": "Simulasikan keluar akun"],
+]
+
 let auroraOnboardingExtraTranslations: [String: [String: String]] = [
     "ja": [
         "\n\nSign-in is saved and checked online at startup. If it couldn't be verified, click the refresh icon on the right of the card to retry.": "サインインは保存され、起動時にオンラインで確認されます。検証できなかった場合は、カードの右側にある更新アイコンをクリックして再試行してください。",
@@ -4691,6 +4715,7 @@ let auroraZhHKTranslations: [String: String] = [
     "重试失败项": "重試失敗項",
     "重试验证登录": "重試驗證登錄",
     "模拟无法验证": "模擬無法驗證",
+    "模拟未登录": "模擬未登入",
     "\n\n登录状态会保存，启动时会联网验证；若显示无法验证，点卡片右侧的刷新图标重试。": "\n\n登錄狀態會保存，啓動時會聯網驗證；若顯示無法驗證，點卡片右側的刷新圖標重試。",
     "\n\n信息卡会显示 App 图标；含 App 扩展时会提示改包风险。": "\n\n信息卡會顯示 App 圖標；含 App 擴展時會提示改包風險。",
     "\n\n签名中可以点「取消签名」；有失败项时点「重试失败项」。": "\n\n簽名中可以點「取消簽名」；有失敗項時點「重試失敗項」。",
@@ -4903,6 +4928,7 @@ let auroraZhHantTranslations: [String: String] = [
     "重试失败项": "重試失敗項",
     "重试验证登录": "重試驗證登入",
     "模拟无法验证": "模擬無法驗證",
+    "模拟未登录": "模擬未登錄",
     "\n\n登录状态会保存，启动时会联网验证；若显示无法验证，点卡片右侧的刷新图标重试。": "\n\n登入狀態會儲存，啟動時會聯網驗證；若顯示無法驗證，點卡片右側的重新整理圖示重試。",
     "\n\n信息卡会显示 App 图标；含 App 扩展时会提示改包风险。": "\n\n資訊卡會顯示 App 圖示；含 App 擴充套件時會提示改包風險。",
     "\n\n签名中可以点「取消签名」；有失败项时点「重试失败项」。": "\n\n簽名中可以點「取消簽名」；有失敗項時點「重試失敗項」。",
@@ -6306,7 +6332,8 @@ struct StatusCard: View {
                     HStack(spacing: 6) {
                         Image(systemName: "person.crop.circle.fill")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(model.loggedIn ? Color.accentColor : Color.secondary.opacity(0.7))
+                            .animation(.easeInOut(duration: 0.22), value: model.loggedIn)
                         Text("Apple ID").font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
                     }
                     appleIDText.font(.system(size: 20)).lineLimit(1)
@@ -7772,6 +7799,12 @@ struct DeveloperView: View {
                 onClose()
             }
             .controlSize(.large)
+            Button(model.t("模拟未登录", "Simulate signed out")) {
+                model.simulateSignedOut()
+                onClose()
+            }
+            .controlSize(.large)
+            .disabled(model.busy)
             Button(model.t("模拟不支持设备（iOS 8）", "Simulate unsupported device (iOS 8)")) {
                 model.simulatedDevice = true
                 let sd = AuroraDevice(name: "iPad", udid: "SIMULATED", osVersion: "8.4", raw: "iPad (UDID: SIMULATED, iOS 8.4)")
