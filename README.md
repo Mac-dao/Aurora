@@ -64,6 +64,10 @@ Or run the copy in this repository:
 
 Use the numbered menu to sign in, sign and install, or install only. Full steps, troubleshooting, build and release notes are in the [guide](https://github.com/Mac-dao/Aurora/blob/main/docs/GUIDE.md).
 
+## Sponsor
+
+Aurora is free and open source. If it helps you, you can support its development on [爱发电](https://ifdian.net/a/macdao/plan).
+
 ## License and credits
 
 Aurora is based on [nab138/isideload](https://github.com/nab138/isideload), licensed under the MIT License. The original copyright notices are kept in this repository. See [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS.md) and [CHANGELOG.md](https://github.com/Mac-dao/Aurora/blob/main/CHANGELOG.md) for changes.
