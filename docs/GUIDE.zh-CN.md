@@ -52,7 +52,7 @@ Aurora 是一个给 iPhone / iPad 签名并安装 `.ipa` 的 macOS 应用：用�
 
 ### 下载和安装
 
-1. 打开 GitHub 的 **Releases** 页面，下载 `Aurora-1.0.dmg`。
+1. 打开 GitHub 的 **Releases** 页面，下载 `Aurora-1.0.1.dmg`。
 2. 打开 DMG，把 Aurora 拖进 **Applications**。
 3. 第一次打开如果被 macOS 拦截：在「应用程序」里右键 Aurora → **打开**，
    或到 **系统设置 → 隐私与安全性** 里允许打开。
@@ -348,7 +348,7 @@ cargo build --release
 
 Release 附件分三种：
 
-- **`Aurora-1.0.dmg`**：给用户手动下载安装（拖进 Applications）
+- **`Aurora-1.0.1.dmg`**：给用户手动下载安装（拖进 Applications）
 - **`Aurora.zip` + `Aurora.zip.sig`**：给 App 内的「立即更新」使用（首版可不传，从下一版开始必须传）
 - **`Aurora-CLI-1.0.0-macos-arm64.tar.gz`**：给 Apple Silicon Mac 单独使用的命令行版
 
@@ -377,7 +377,7 @@ Release 附件分三种：
    node scripts/sign_update.mjs Aurora.zip /path/to/aurora-ed25519-private.pem > Aurora.zip.sig
    ```
 
-4. 创建一个 **GitHub Release**，tag 例如 `v1.0.1`；以后每个版本同时上传 **`Aurora-1.0.dmg`、`Aurora.zip`、`Aurora.zip.sig` 和 `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**，
+4. 创建一个 **GitHub Release**，tag 例如 `v1.0.1`；以后每个版本同时上传 **`Aurora-1.0.1.dmg`、`Aurora.zip`、`Aurora.zip.sig` 和 `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**，
    然后发布（不要存成草稿，也不要选预发布）。第一个版本只传 `Aurora-1.0.dmg` 和命令行压缩包就够，zip 和 sig 是可选的。
 5. 用户启动时会收到更新提示。如果 `.sig` 缺失或不对，App 会拒绝安装这个更新。
 

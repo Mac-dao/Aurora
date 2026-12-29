@@ -52,7 +52,7 @@ See [MODIFICATIONS.md](https://github.com/Mac-dao/Aurora/blob/main/MODIFICATIONS
 
 ### Download and install
 
-1. Go to the GitHub **Releases** page and download `Aurora-1.0.dmg`.
+1. Go to the GitHub **Releases** page and download `Aurora-1.0.1.dmg`.
 2. Open the DMG and drag Aurora into **Applications**.
 3. If macOS blocks the first launch: right-click Aurora in Applications → **Open**, or allow it in **System Settings → Privacy & Security**.
 
@@ -348,7 +348,7 @@ cargo build --release
 
 A release has three kinds of assets:
 
-- **`Aurora-1.0.dmg`** — manual download for installing by dragging Aurora into Applications
+- **`Aurora-1.0.1.dmg`** — manual download for installing by dragging Aurora into Applications
 - **`Aurora.zip` + `Aurora.zip.sig`** — used by the in-app Update button (optional on the first release, required from the next version onward)
 - **`Aurora-CLI-1.0.0-macos-arm64.tar.gz`** — standalone CLI for Apple Silicon Macs
 
@@ -379,7 +379,7 @@ To publish a new version:
    node scripts/sign_update.mjs Aurora.zip /path/to/aurora-ed25519-private.pem > Aurora.zip.sig
    ```
 
-4. Create a **GitHub Release** with a matching tag such as `v1.0.1`; for later releases attach **`Aurora-1.0.dmg`, `Aurora.zip`, `Aurora.zip.sig` and `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**, then publish it (not a draft, not a pre-release). For the first release, `Aurora-1.0.dmg` and the CLI archive are enough; the zip/sig pair is optional.
+4. Create a **GitHub Release** with a matching tag such as `v1.0.1`; for later releases attach **`Aurora-1.0.1.dmg`, `Aurora.zip`, `Aurora.zip.sig` and `Aurora-CLI-1.0.0-macos-arm64.tar.gz`**, then publish it (not a draft, not a pre-release). For the first release, `Aurora-1.0.dmg` and the CLI archive are enough; the zip/sig pair is optional.
 5. Users get the update prompt on launch. If the `.sig` is missing or does not match,
    the app refuses to install the update.
 
