@@ -1,0 +1,18 @@
+target
+.modulecache/
+.vscode/
+Aurora.app/
+
+state.plist
+
+*.mobileprovision
+*.pem
+# Never commit saved login/anisette state
+isideload-state/
+**/isideload-state/
+ani_state_3
+.DS_Store
+
+*.dmg
+Aurora.zip
+Aurora.zip.sig
